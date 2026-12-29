@@ -35,7 +35,9 @@ final class FloatingPanelController {
             }
         )
         setContent(inputView, on: panel)
-        panel.orderFrontRegardless() // 非 key 也能浮到 Finder 前面
+        // 只让非激活浮窗成为 key，不激活整个 App（避免把主窗口一并抬到 Finder 前面）
+        panel.makeKeyAndOrderFront(nil)
+        HelpMeLog.info("输入浮窗已显示并聚焦", category: "panel")
     }
 
     private func inputDidClose() {
@@ -78,7 +80,7 @@ final class FloatingPanelController {
             onShowRecord: { [weak self] id in self?.presentResult(recordID: id) }
         )
         setContent(resultView, on: panel)
-        panel.orderFrontRegardless()
+        panel.makeKeyAndOrderFront(nil)
     }
 
     private func showSetupHint(message: String) {

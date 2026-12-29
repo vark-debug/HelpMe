@@ -4,8 +4,14 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let panelController = FloatingPanelController()
+    private var backgroundActivity: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // 后台常驻监听热键/右键指令：禁止 App Nap 延迟唤醒浮窗
+        backgroundActivity = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiated],
+            reason: "监听全局快捷键与 Finder 右键指令"
+        )
         // 通知：处理中/完成提醒 + 点击唤起结果浮窗
         TaskStore.shared.onOpenResult = { [weak self] recordID in
             self?.panelController.presentResult(recordID: recordID)
@@ -65,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func handleNewTaskNotification() {
+        HelpMeLog.info("收到 Finder 右键任务通知", category: "ipc")
         consumePending()
     }
 

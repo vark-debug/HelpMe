@@ -50,6 +50,7 @@ final class FinderSync: FIFinderSync {
         HelpMeLog.info("投递任务：文件数=\(files.count)，submitted=\(submitted)", category: "finder-sync")
 
         // 2. 拉起主 App（未运行才启动，避免对已运行实例触发 reopen 弹窗）
+        // submit 内已同步广播即时通知，主 App 在运行时无需再走启动流程
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: IPCConstants.appBundleIdentifier)
             .contains { !$0.isTerminated }
         let appURL = Bundle(for: FinderSync.self).bundleURL
@@ -57,10 +58,10 @@ final class FinderSync: FIFinderSync {
             .deletingLastPathComponent()  // Contents
             .deletingLastPathComponent()  // HelpMe.app
         if !running, FileManager.default.fileExists(atPath: appURL.path) {
-            Task { try? await NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration()) }
+            HelpMeLog.info("主 App 未运行，启动应用：\(appURL.path)", category: "finder-sync")
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = false
+            Task { try? await NSWorkspace.shared.openApplication(at: appURL, configuration: config) }
         }
-
-        // 3. 广播通知（主 App 已在运行时立即收到；未运行靠启动扫描兜底）
-        DistributedNotificationCenter.default().post(name: IPCConstants.newTaskNotificationName, object: nil)
     }
 }

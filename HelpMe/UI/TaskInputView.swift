@@ -9,6 +9,7 @@ struct TaskInputView: View {
     let onClose: () -> Void
 
     @State private var instruction = ""
+    @FocusState private var inputFocused: Bool
     @State private var showFileList = false
     @State private var history: [HistoryEntry] = []
     @StateObject private var voice = VoiceInputController()
@@ -44,6 +45,8 @@ struct TaskInputView: View {
             if launchMode == LaunchMode.voice.rawValue {
                 voice.toggle()
             }
+            // 浮窗唤起后自动聚焦输入框，无需再点击
+            DispatchQueue.main.async { inputFocused = true }
         }
         .onDisappear {
             voice.onAutoSendTriggered = nil
@@ -118,6 +121,7 @@ struct TaskInputView: View {
             HStack {
                 TextField("要做点什么？", text: $instruction)
                     .textFieldStyle(.plain)
+                    .focused($inputFocused)
                     .onSubmit(send)
                 Button {
                     voice.toggle()

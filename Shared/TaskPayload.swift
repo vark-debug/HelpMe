@@ -42,8 +42,12 @@ enum TaskPayloadStore {
             HelpMeLog.error("写入 payload 失败：\(error.localizedDescription)", category: "ipc")
             return false
         }
-        DistributedNotificationCenter.default().post(
-            name: IPCConstants.newTaskNotificationName, object: nil
+        // deliverImmediately 避免跨进程通知被延迟合并，右键「帮我」需要即时唤醒浮窗
+        DistributedNotificationCenter.default().postNotificationName(
+            IPCConstants.newTaskNotificationName,
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
         )
         return true
     }
