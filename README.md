@@ -160,3 +160,7 @@ xcodebuild test -project HelpMe.xcodeproj -scheme HelpMe -destination 'platform=
 - 这是一个个人实验性项目（版本 `0.1.0`），尚未做 Developer ID 签名与公证分发，需要根据自己的签名配置构建运行。
 - Finder 右键菜单依赖 Finder Sync 扩展，需要应用位于稳定的安装位置并完成扩展授权。
 - AI 能力取决于本机安装的后端版本与登录状态，项目本身不内置模型或 API Key。
+
+## License
+
+本项目基于 [Apache License 2.0](LICENSE) 开源。
