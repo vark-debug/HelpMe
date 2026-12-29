@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// 结果浮窗：展示 RunRecord 的推理（折叠）+ 工具活动 + 结果 + 状态，执行中可停止。
@@ -50,10 +51,10 @@ struct ResultView: View {
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     }
-                    .padding(10)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+                .helpMeGlassInset(cornerRadius: 14)
                 .frame(maxHeight: .infinity) // 撑满固定面板高度，结果区可滚动
                 .onChange(of: reasoning) { _ in withAnimation { proxy.scrollTo("bottom") } }
                 .onChange(of: answer) { _ in withAnimation { proxy.scrollTo("bottom") } }
@@ -66,7 +67,7 @@ struct ResultView: View {
         }
         .padding(16)
         .frame(width: 540, height: 680)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .helpMeGlassSurface(cornerRadius: HelpMeGlassStyle.panelRadius)
         .background(Button("关闭") { onClose() }.keyboardShortcut(.escape, modifiers: []).opacity(0))
         .onAppear {
             syncFromRecord()
@@ -79,17 +80,19 @@ struct ResultView: View {
 
     private var header: some View {
         HStack {
-            Image(systemName: "wand.and.stars")
-                .foregroundStyle(.tint)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 24, height: 24)
             Text("帮我")
                 .font(.headline)
             if !record.backendName.isEmpty {
                 Text(record.backendName)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(.quaternary, in: Capsule())
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(.primary.opacity(0.08), in: Capsule())
             }
             Spacer()
             statusBadge
@@ -136,9 +139,9 @@ struct ResultView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .helpMeGlassInset(cornerRadius: 12)
     }
 
     private var toolsSection: some View {
@@ -170,9 +173,9 @@ struct ResultView: View {
                 }
             }
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+        .helpMeGlassInset(cornerRadius: 12)
     }
 
     private var canFollowUp: Bool {
@@ -190,6 +193,7 @@ struct ResultView: View {
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { submitFollowUp() }
                 Button("发送") { submitFollowUp() }
+                    .helpMeGlassButton(prominent: true)
                     .disabled(followUpText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             if let followUpError {
@@ -240,9 +244,13 @@ struct ResultView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(8)
+        .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Color.orange.opacity(0.22), lineWidth: 0.6)
+        )
     }
 
     private var footer: some View {
@@ -255,8 +263,10 @@ struct ResultView: View {
             Spacer()
             if state == .running && record.capabilities.supportsCancel {
                 Button("停止", role: .destructive) { TaskStore.shared.stop(record.id) }
+                    .helpMeGlassButton()
             } else if state != .running {
                 Button("关闭") { onClose() }
+                    .helpMeGlassButton()
             }
         }
     }

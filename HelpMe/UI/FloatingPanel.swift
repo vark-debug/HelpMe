@@ -101,6 +101,8 @@ final class FloatingPanelController {
 
     private func setContent(_ view: some View, on panel: NSPanel) {
         let hosting = NSHostingView(rootView: view)
+        hosting.wantsLayer = true
+        hosting.layer?.backgroundColor = NSColor.clear.cgColor
         panel.contentView = hosting
         let size = hosting.fittingSize
         if size.width > 1, size.height > 1 {
@@ -118,6 +120,9 @@ final class FloatingPanelController {
         )
         panel.title = "帮我"
         panel.titlebarAppearsTransparent = true
+        // 透明窗口背景，让 SwiftUI Liquid Glass 能采样窗口后方的桌面与 Finder 内容
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.becomesKeyOnlyIfNeeded = true // 不激活整个 App，点击输入框才成为 key

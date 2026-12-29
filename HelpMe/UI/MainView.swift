@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import AppKit
 import ServiceManagement
 
 /// 主界面：启动方式选择 + 通用设置（状态栏/开机启动）+ AI 后端设置 + 最近任务 + 使用说明。
@@ -16,19 +15,22 @@ struct MainView: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                header
-                sectionCard { launchModeSection }
-                sectionCard { generalSection }
-                SetupView()
-                if !taskStore.historyRecords.isEmpty {
-                    sectionCard { recentTasksSection }
+        ZStack {
+            liquidBackdrop
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    header
+                    sectionCard { launchModeSection }
+                    sectionCard { generalSection }
+                    SetupView()
+                    if !taskStore.historyRecords.isEmpty {
+                        sectionCard { recentTasksSection }
+                    }
+                    sectionCard { usageSection }
                 }
-                sectionCard { usageSection }
+                .padding(20)
+                .frame(width: 520, alignment: .leading)
             }
-            .padding(20)
-            .frame(width: 520, alignment: .leading)
         }
         .frame(width: 520, height: 720)
         .onAppear {
@@ -63,11 +65,38 @@ struct MainView: View {
         .padding(.horizontal, 2)
     }
 
+    /// 柔和渐变背景：让 Liquid Glass 卡片能折射出环境色与高光。
+    private var liquidBackdrop: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor)
+            LinearGradient(
+                colors: [
+                    Color.blue.opacity(0.18),
+                    Color.cyan.opacity(0.08),
+                    Color.purple.opacity(0.16)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            Circle()
+                .fill(Color.blue.opacity(0.20))
+                .frame(width: 300, height: 300)
+                .blur(radius: 70)
+                .offset(x: -170, y: -230)
+            Circle()
+                .fill(Color.purple.opacity(0.18))
+                .frame(width: 280, height: 280)
+                .blur(radius: 80)
+                .offset(x: 180, y: 260)
+        }
+        .ignoresSafeArea()
+    }
+
     private func sectionCard<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.quaternary.opacity(0.28), in: RoundedRectangle(cornerRadius: 10))
+            .helpMeGlassSurface()
     }
 
     // MARK: - 启动方式
@@ -116,6 +145,7 @@ struct MainView: View {
                 Button("发送测试通知") {
                     sendTestNotification()
                 }
+                .helpMeGlassButton()
             }
             if let notificationTestMessage {
                 Text(notificationTestMessage)
@@ -188,9 +218,9 @@ struct MainView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                    .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .helpMeGlassInset(cornerRadius: 10)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

@@ -32,7 +32,7 @@ struct SetupView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.28), in: RoundedRectangle(cornerRadius: 10))
+        .helpMeGlassSurface()
         .onAppear(perform: refresh)
         .onChange(of: registry.selectedBackendID) { _ in
             stopTest()
@@ -142,6 +142,7 @@ struct SetupView: View {
                     Text("发送测试指令（\(backend.displayName)）")
                 }
             }
+            .helpMeGlassButton(prominent: true)
             .disabled(availability?.isAvailable != true || testing)
             if let result = testResult {
                 Text(result)
@@ -298,6 +299,7 @@ private struct OpenCodeSettingsSection: View {
                     backend.reloadModels()
                     onRefresh()
                 }
+                .helpMeGlassButton()
             }
             Text("提示：该后端没有 dsh 的工作区沙盒，可能修改工作区外文件。")
                 .font(.caption)

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// 浮窗主视图（M1）：工作区/文件摘要 + 指令输入 + 最近指令。
@@ -25,7 +26,7 @@ struct TaskInputView: View {
         }
         .padding(16)
         .frame(width: 460)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .helpMeGlassSurface(cornerRadius: HelpMeGlassStyle.panelRadius)
         .background(voice.isRecording
             // 录音中 Esc = 取消自动发送（不关浮窗）
             ? AnyView(Button("取消自动发送") { voice.cancelAutoSend() }
@@ -63,8 +64,10 @@ struct TaskInputView: View {
 
     private var header: some View {
         HStack {
-            Image(systemName: "wand.and.stars")
-                .foregroundStyle(.tint)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 24, height: 24)
             Text("帮我")
                 .font(.headline)
             Spacer()
@@ -103,9 +106,9 @@ struct TaskInputView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .padding(8)
+                .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+                .helpMeGlassInset(cornerRadius: 12)
             }
         }
     }
@@ -122,10 +125,10 @@ struct TaskInputView: View {
                     Image(systemName: voice.isRecording ? "stop.circle.fill" : "mic")
                         .foregroundStyle(voice.isRecording ? .red : .secondary)
                 }
-                .buttonStyle(.plain)
+                .helpMeGlassButton()
                 .help(voice.isRecording ? "结束录音" : "语音输入")
                 Button("发送") { send() }
-                    .buttonStyle(.borderedProminent)
+                    .helpMeGlassButton(prominent: true)
                     .disabled(instruction.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             if voice.isRecording {
@@ -144,8 +147,8 @@ struct TaskInputView: View {
                     .foregroundStyle(.red)
             }
         }
-        .padding(8)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
+        .padding(10)
+        .helpMeGlassInset(cornerRadius: 16)
     }
 
     private var historyList: some View {
@@ -168,6 +171,9 @@ struct TaskInputView: View {
                 .foregroundStyle(.secondary)
             }
         }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .helpMeGlassInset(cornerRadius: 12)
     }
 
     // MARK: - 动作
