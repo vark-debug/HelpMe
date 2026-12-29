@@ -1,0 +1,127 @@
+name: HelpMe
+options:
+  bundleIdPrefix: com.xucangshu
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "13.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: P8LZV6DKHT
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+
+targets:
+  HelpMe:
+    type: application
+    platform: macOS
+    settings:
+      base:
+        PRODUCT_NAME: HelpMe
+        PRODUCT_MODULE_NAME: HelpMe
+        PRODUCT_BUNDLE_IDENTIFIER: com.xucangshu.helpme.dev
+    sources:
+      - path: HelpMe
+      - path: Shared
+    dependencies:
+      - target: FinderSync
+    entitlements:
+      path: HelpMe/HelpMe.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.xucangshu.helpme
+    info:
+      path: HelpMe/Info.plist
+      properties:
+        CFBundleDisplayName: 帮我
+        CFBundleName: HelpMe
+        CFBundleIconFile: HelpMe.icns
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "13.0"
+        LSUIElement: true # 无 Dock 常驻图标；关闭主窗口=后台运行，状态栏图标可开关
+        # 语音输入权限（SFSpeechRecognizer + 麦克风）
+        NSSpeechRecognitionUsageDescription: "用于把你说的话转成指令文本，识别在本机完成"
+        NSMicrophoneUsageDescription: "用于录制你的语音指令"
+        # 全局热键需读取 Finder 当前窗口目录与选中项
+        NSAppleEventsUsageDescription: "用于读取 Finder 当前文件夹和选中的文件，确定任务的工作区"
+        NSHumanReadableCopyright: ""
+
+  FinderSync:
+    type: app-extension
+    platform: macOS
+    settings:
+      base:
+        PRODUCT_NAME: FinderSync
+        # 模块名不能与系统 framework 同名，否则 import FinderSync 会解析到自己
+        PRODUCT_MODULE_NAME: FinderSyncExtension
+        PRODUCT_BUNDLE_IDENTIFIER: com.xucangshu.helpme.dev.FinderSync
+    sources:
+      - path: FinderSync
+      - path: Shared
+    dependencies:
+      - sdk: FinderSync.framework
+    entitlements:
+      path: FinderSync/FinderSync.entitlements
+      properties:
+        # macOS 26 的 pkd 强制要求：plug-ins must be sandboxed，不开沙盒直接拒绝索引
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - group.com.xucangshu.helpme
+    info:
+      path: FinderSync/Info.plist
+      properties:
+        CFBundleDisplayName: 帮我 Finder 扩展
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "13.0"
+        NSExtension:
+          NSExtensionAttributes: {}
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync
+        NSPrincipalClass: NSApplication
+
+  HelpMeTests:
+    type: bundle.unit-test
+    platform: macOS
+    settings:
+      base:
+        PRODUCT_NAME: HelpMeTests
+        PRODUCT_MODULE_NAME: HelpMeTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.xucangshu.helpme.devTests
+        GENERATE_INFOPLIST_FILE: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    sources:
+      - path: HelpMeTests
+      - path: HelpMe/Agent/AgentModels.swift
+      - path: HelpMe/Agent/AgentBackendRegistry.swift
+      - path: HelpMe/Agent/TaskStore.swift
+      - path: HelpMe/Agent/Backends/MockBackend.swift
+      - path: HelpMe/Agent/Backends/DshBackend.swift
+      - path: HelpMe/Agent/Backends/OpenCodeBackend.swift
+      - path: HelpMe/Agent/Backends/OpenCodeEnvironment.swift
+      - path: HelpMe/Agent/Backends/SubprocessEnvironment.swift
+      - path: HelpMe/Agent/DshEnvironment.swift
+      - path: HelpMe/Agent/Process/ProcessStreamRunner.swift
+      - path: Shared/TaskPayload.swift
+      - path: Shared/IPCConstants.swift
+      - path: Shared/HelpMeLog.swift
+
+schemes:
+  HelpMe:
+    build:
+      targets:
+        HelpMe: all
+        FinderSync: all
+        HelpMeTests: [test]
+    test:
+      config: Debug
+      targets:
+        - HelpMeTests
+    run:
+      config: Debug

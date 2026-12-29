@@ -1,0 +1,11 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# xcodegen 生成物（改 project.yml 后重新 generate 即可）
+HelpMe.xcodeproj
+
+# macOS
+.DS_Store

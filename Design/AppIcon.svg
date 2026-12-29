@@ -1,0 +1,41 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="168" y1="120" x2="856" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FA8FF"/>
+      <stop offset="0.48" stop-color="#5B70FF"/>
+      <stop offset="1" stop-color="#7B4DFF"/>
+    </linearGradient>
+    <radialGradient id="highlight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(286 208) rotate(48) scale(720 620)">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bottomShade" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(820 920) rotate(-135) scale(560)">
+      <stop offset="0" stop-color="#2B1BB8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#2B1BB8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="spark" x1="458" y1="356" x2="620" y2="566" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4F8CFF"/>
+      <stop offset="1" stop-color="#8757FF"/>
+    </linearGradient>
+    <filter id="bubbleShadow" x="150" y="190" width="724" height="700" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#17237A" flood-opacity="0.26"/>
+    </filter>
+  </defs>
+
+  <!-- 圆角底板 -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#highlight)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bottomShade)"/>
+  <rect x="108" y="108" width="808" height="808" rx="178" stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="6"/>
+
+  <!-- 对话气泡 -->
+  <g filter="url(#bubbleShadow)">
+    <rect x="236" y="262" width="552" height="392" rx="118" fill="#FFFFFF"/>
+    <path d="M 326 600 C 334 672 332 742 332 770 C 332 794 360 804 382 786 L 486 654 Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- AI 星芒 -->
+  <path d="M 512 320 C 524 398 554 428 632 448 C 554 468 524 498 512 576 C 500 498 470 468 392 448 C 470 428 500 398 512 320 Z" fill="url(#spark)"/>
+  <path d="M 664 320 C 670 350 680 360 710 366 C 680 372 670 382 664 412 C 658 382 648 372 618 366 C 648 360 658 350 664 320 Z" fill="#7D63FF" fill-opacity="0.92"/>
+</svg>
