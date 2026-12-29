@@ -7,7 +7,9 @@ struct MainView: View {
     /// 启动方式：dialogue=对话框（当前唯一实现），voice=语音（未来新增）
     @AppStorage("launchMode") private var launchMode = LaunchMode.dialogue.rawValue
     @AppStorage("showStatusBar") private var showStatusBar = true
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @ObservedObject private var taskStore = TaskStore.shared
+    @State private var showOnboarding = false
     @State private var launchAtLogin = false
     @State private var launchAtLoginError: String?
     @State private var notificationTestMessage: String?
@@ -18,19 +20,26 @@ struct MainView: View {
     var body: some View {
         ZStack {
             liquidBackdrop
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    header
-                    sectionCard { launchModeSection }
-                    sectionCard { generalSection }
-                    SetupView()
-                    if !taskStore.historyRecords.isEmpty {
-                        sectionCard { recentTasksSection }
+            if showOnboarding {
+                OnboardingView(
+                    onFinish: finishOnboarding,
+                    onSkip: finishOnboarding
+                )
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        header
+                        sectionCard { launchModeSection }
+                        sectionCard { generalSection }
+                        SetupView()
+                        if !taskStore.historyRecords.isEmpty {
+                            sectionCard { recentTasksSection }
+                        }
+                        sectionCard { usageSection }
                     }
-                    sectionCard { usageSection }
+                    .padding(20)
+                    .frame(width: 520, alignment: .leading)
                 }
-                .padding(20)
-                .frame(width: 520, alignment: .leading)
             }
         }
         .frame(width: 520, height: 720)
@@ -39,6 +48,9 @@ struct MainView: View {
             StatusBarController.shared.openMainWindow = { openWindow(id: "main") }
             StatusBarController.shared.setVisible(showStatusBar)
             refreshLaunchAtLoginStatus()
+            if !hasCompletedOnboarding {
+                showOnboarding = true
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .reopenMainWindow)) { _ in
             openWindow(id: "main")
@@ -62,8 +74,22 @@ struct MainView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            Button {
+                showOnboarding = true
+            } label: {
+                Label("新手引导", systemImage: "sparkles")
+            }
+            .helpMeGlassButton()
+            .controlSize(.small)
+            .help("重新查看首次启动引导")
         }
         .padding(.horizontal, 2)
+    }
+
+    private func finishOnboarding() {
+        hasCompletedOnboarding = true
+        showOnboarding = false
+        refreshLaunchAtLoginStatus()
     }
 
     /// 蓝到白的半透明渐变底色，让 Liquid Glass 卡片能折射出环境色与高光。

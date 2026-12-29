@@ -188,7 +188,7 @@ final class TaskStore: NSObject, UNUserNotificationCenterDelegate, ObservableObj
 
     // MARK: - 通知配置
 
-    func configureNotifications() {
+    func configureNotifications(requestAuthorization: Bool = true) {
         guard notificationsEnabled else { return }
         HelpMeLog.info("configureNotifications 开始", category: "notification")
         center.delegate = self
@@ -205,13 +205,15 @@ final class TaskStore: NSObject, UNUserNotificationCenterDelegate, ObservableObj
         // 清理旧版本自动发送的试验性自检通知
         center.removeDeliveredNotifications(withIdentifiers: [Self.legacySelfTestID])
         center.removePendingNotificationRequests(withIdentifiers: [Self.legacySelfTestID])
-        center.requestAuthorization(options: [.alert, .sound]) { granted, error in
-            HelpMeLog.info(
-                "通知授权结果 granted=\(granted)，error=\(error.map { $0.localizedDescription } ?? "无")",
-                category: "notification"
-            )
+        if requestAuthorization {
+            center.requestAuthorization(options: [.alert, .sound]) { granted, error in
+                HelpMeLog.info(
+                    "通知授权结果 granted=\(granted)，error=\(error.map { $0.localizedDescription } ?? "无")",
+                    category: "notification"
+                )
+            }
         }
-        HelpMeLog.info("configureNotifications 完成（等待授权回调）", category: "notification")
+        HelpMeLog.info("configureNotifications 完成（requestAuthorization=\(requestAuthorization)）", category: "notification")
     }
 
     /// 手动发送测试通知；回调返回 nil 表示已提交系统通知，否则返回给用户看的错误文案。

@@ -16,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         TaskStore.shared.onOpenResult = { [weak self] recordID in
             self?.panelController.presentResult(recordID: recordID)
         }
-        TaskStore.shared.configureNotifications()
+        // 首次启动把通知授权交给引导页申请，避免系统弹窗抢在引导之前出现
+        let onboardingCompleted = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+        TaskStore.shared.configureNotifications(requestAuthorization: onboardingCompleted)
 
         DistributedNotificationCenter.default().addObserver(
             self,

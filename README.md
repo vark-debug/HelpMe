@@ -17,6 +17,7 @@
 
 ## 功能特性
 
+- **首次启动引导**：分步完成系统权限配置（辅助功能、Finder 自动化、Finder 扩展、通知、语音）、AI 后端连接与常规设置；权限状态自动刷新，支持从主界面右上角「新手引导」重新打开。
 - **Finder 右键入口**：在任意文件或文件夹上右键选择「帮我」，自动把当前目录与选中项作为任务上下文。
 - **全局快捷键**：`⌃⌥H` 随时唤起指令浮窗，自动聚焦输入框，无需再点击。
 - **Liquid Glass 界面**：macOS 26 使用系统原生 `glassEffect` 与玻璃按钮；旧系统自动回退到 `ultraThinMaterial` 和边框样式。
@@ -107,7 +108,7 @@ xcodebuild test -project HelpMe.xcodeproj -scheme HelpMe -destination 'platform=
 
 ### 3. 授予所需权限
 
-首次使用时系统会按需弹出授权，也可以手动在「系统设置 → 隐私与安全性」中配置：
+首次启动会进入新手引导，按步骤检测并打开对应的系统设置页面；之后也可以在「系统设置 → 隐私与安全性」中手动配置：
 
 | 权限 | 用途 |
 | --- | --- |
@@ -132,6 +133,7 @@ HelpMe/
 │   │   └── HotKeyManager.swift # ⌃⌥H 全局热键与 Finder 探测
 │   ├── UI/                   # 主界面、指令浮窗、结果窗口、设置与玻璃样式
 │   ├── HistoryStore.swift    # 最近指令历史
+│   ├── Onboarding/           # 首次启动引导与系统权限中心
 │   └── HelpMeApp.swift       # App 生命周期与任务消费者
 ├── FinderSync/               # Finder 右键扩展
 ├── Shared/                   # App Group 任务载荷、IPC 常量、日志
