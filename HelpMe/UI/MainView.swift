@@ -13,6 +13,7 @@ struct MainView: View {
     @State private var notificationTestMessage: String?
     @State private var notificationTestSucceeded = false
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
@@ -65,29 +66,20 @@ struct MainView: View {
         .padding(.horizontal, 2)
     }
 
-    /// 柔和渐变背景：让 Liquid Glass 卡片能折射出环境色与高光。
+    /// 蓝到白的半透明渐变底色，让 Liquid Glass 卡片能折射出环境色与高光。
     private var liquidBackdrop: some View {
         ZStack {
-            Color(nsColor: .windowBackgroundColor)
+            Rectangle().fill(.ultraThinMaterial)
+            Color(nsColor: .windowBackgroundColor).opacity(colorScheme == .dark ? 0.32 : 0.30)
             LinearGradient(
                 colors: [
-                    Color.blue.opacity(0.18),
-                    Color.cyan.opacity(0.08),
-                    Color.purple.opacity(0.16)
+                    Color(red: 0.38, green: 0.63, blue: 1.0).opacity(colorScheme == .dark ? 0.55 : 0.66),
+                    Color(red: 0.72, green: 0.85, blue: 1.0).opacity(colorScheme == .dark ? 0.25 : 0.40),
+                    Color.white.opacity(colorScheme == .dark ? 0.18 : 0.85)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
-            Circle()
-                .fill(Color.blue.opacity(0.20))
-                .frame(width: 300, height: 300)
-                .blur(radius: 70)
-                .offset(x: -170, y: -230)
-            Circle()
-                .fill(Color.purple.opacity(0.18))
-                .frame(width: 280, height: 280)
-                .blur(radius: 80)
-                .offset(x: 180, y: 260)
         }
         .ignoresSafeArea()
     }

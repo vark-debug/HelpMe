@@ -112,17 +112,16 @@ final class FloatingPanelController {
     }
 
     private func makePanel() -> NSPanel {
-        let panel = NSPanel(
+        let panel = GlassPanel(
             contentRect: NSRect(x: 0, y: 0, width: 460, height: 220),
-            styleMask: [.nonactivatingPanel, .titled, .fullSizeContentView],
+            styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        panel.title = "帮我"
-        panel.titlebarAppearsTransparent = true
-        // 透明窗口背景，让 SwiftUI Liquid Glass 能采样窗口后方的桌面与 Finder 内容
+        // 透明无边框窗口：避免系统标题栏文字/窗口描边与 SwiftUI 玻璃圆角叠在一起
         panel.isOpaque = false
         panel.backgroundColor = .clear
+        panel.hasShadow = false
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.becomesKeyOnlyIfNeeded = true // 不激活整个 App，点击输入框才成为 key
@@ -131,4 +130,10 @@ final class FloatingPanelController {
         panel.isReleasedWhenClosed = false
         return panel
     }
+}
+
+/// 无边框浮窗默认不能成为 key，这里放开以支持输入框和快捷键。
+private final class GlassPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
 }
